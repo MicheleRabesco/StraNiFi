@@ -15,6 +15,7 @@ is available in Italian or English (⚙ → Lingua / Language).
   - *nifAI*: the flow in a compact format for any AI assistant (about 90% shorter than NiFi's JSON), with ready-made prompts and optional anonymization. The pasted answer is checked (errors with suggestions, list of changes) and loaded into the draft. Also available in Life ("Get help from the AI" on a processor) and in Highway ("Ask the AI why it does not work"). No extra subscriptions: copy and paste into the chat you already use, open Claude, ChatGPT or Gemini with the prompt already filled in, or connect a local or company model (Ollama, LM Studio, any OpenAI-compatible service) that answers on its own.
 - **Highway** (Autostrade in the Italian UI): test a single processor with simulated input, or a section of a flow (start, end, exclusions, number of flowfiles), with preset expected output and test suites you can rerun together.
 - **Content viewer**: NiFi's "View content" (queues and provenance) opens in StraNiFi's viewer instead: formatted JSON and XML, tables for CSV, Parquet, Avro and JSON lines, gzip decompressed on the fly, a real Ctrl+F (highlights, count, case, whole word, regex), copy everything to paste into Notepad++ or Excel, open in a tab or download, the flowfile attributes in a collapsible panel, and previous/next flowfile of the same queue.
+- **Live Log**: an independent in-memory monitor (can be minimized to a compact bar while working on the canvas) with two modes: *Progress & Errors* (lightweight: active threads, queued flowfiles, Δ in/out counters per processor and grouped Bulletin Board logs/errors, ideal for large flows) and *Trace FlowFile* (live Provenance + Bulletin Board stream with UUID/lineage filtering, noise reduction, detail drawer and `.log`/`.json` export, plus a 1-click helper for Groovy scripts with `Bulletin Level` ≠ `INFO`).
 
 Processor X also edits existing flows: select a process group on the canvas (or some components, or nothing for the
 open group) and press **Import from canvas**. From there you change structure and properties, and **Apply changes**
@@ -50,8 +51,8 @@ npm run package             # optional: ready-made zips in extension/release/
 2. **Load Temporary Add-on** → choose `extension/dist-firefox/manifest.json`.
    A temporary extension stays loaded until Firefox is closed.
 
-Then open NiFi (any address ending in `/nifi/`) and log in: **X** (Processor X) and **Highway** (Autostrade with the
-Italian interface) appear in the components toolbar. The extension detects the NiFi version by itself; both 1.x and
+Then open NiFi (any address ending in `/nifi/`) and log in: **X** (Processor X), **Highway** (Autostrade with the
+Italian interface) and **Live Log** appear in the components toolbar. The extension detects the NiFi version by itself; both 1.x and
 2.x are supported.
 
 After changing the code: `npm run build`, press ↻ on the extension's card, then reload the NiFi page.

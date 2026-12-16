@@ -3,9 +3,9 @@
 Questa guida è per chi costruisce flussi su NiFi con StraNiFi già installato (installazione: [README](../README.md)).
 Le parole tra virgolette o in **grassetto** sono quelle che si vedono sui pulsanti.
 
-Dopo il login a NiFi, nella barra dei componenti compaiono due pulsanti: **X** (Processor X) e **Autostrade**
-(**Highway** con l'interfaccia in inglese), sia sulla 1.x sia sulla 2.x. Passandoci sopra con il mouse compare il nome,
-come per i pulsanti di NiFi. **Esc** chiude la finestra aperta.
+Dopo il login a NiFi, nella barra dei componenti compaiono tre pulsanti: **X** (Processor X), **Autostrade**
+(**Highway** con l'interfaccia in inglese) e **Live Log**, sia sulla 1.x sia sulla 2.x. Passandoci sopra con il mouse compare il nome,
+come per i pulsanti di NiFi. **Esc** chiude (o riduce) la finestra aperta.
 
 **Impostazioni.** Il pulsante **⚙** nell'intestazione di Processor X e di Autostrade apre le impostazioni, valide per
 tutte le istanze di NiFi aperte in quel browser:
@@ -686,7 +686,27 @@ dall'altra parte dell'evento.
 **Altri flowfile della coda.** Con **◀ ▶** in alto si passa al flowfile precedente o successivo della stessa coda (tra
 i primi 100 che NiFi elenca), senza tornare alla lista.
 
-## 4. Domande frequenti
+## 4. Live Log
+
+**Live Log** si apre dal terzo pulsante nella barra di NiFi, in modo indipendente da Processor X. Non salva nulla nel
+browser: raccoglie i dati solo in memoria (fino a 2000 righe recenti) e può essere ridotto a barra compatta (**_**) per
+continuare a monitorare in background mentre lavori sul canvas.
+
+- **Ambito**: puoi scegliere tra **Gruppo aperto (ricorsivo)**, **Solo selezione sul canvas** o **Tutto NiFi**.
+- **Avanzamento & Errori** (modalità predefinita, ideale per flussi con migliaia o centinaia di migliaia di flowfile):
+  - a sinistra mostra la tabella **Avanzamento processor** con stato, thread attivi, flowfile **In coda**, **Δ Entrati**
+    e **Δ Usciti** dall'inizio del monitoraggio (azzerabili con **Pulisci**) e pulsante **Canvas** per centrare il
+    processor;
+  - a destra mostra i messaggi di **Log & Errori (Bulletin Board)** raggruppati con **Compatta ×N**;
+  - se nell'ambito ci sono `ExecuteScript` o `InvokeScriptedProcessor` con `Bulletin Level` ≠ `INFO`, un banner
+    avvisa che i `log.info` non compariranno e permette di impostarli a `INFO` con un clic (quando sono fermi).
+- **Traccia FlowFile** (ideale per seguire il ciclo di vita di singoli flowfile):
+  - unisce in ordine cronologico gli eventi di Provenance e i messaggi del Bulletin Board;
+  - permette di filtrare per testo, errori/warning, singolo processor o **UUID del flowfile** (anche includendo padri e
+    figli di `FORK`/`CLONE`), nascondere i `DROP` dovuti ad *Auto-Termination*, ispezionare attributi cambiati e
+    contenuto nel visualizzatore, ed esportare le righe filtrate in `.log` o `.json`.
+
+## 5. Domande frequenti
 
 **Ho chiuso la finestra senza applicare: ho perso tutto?** No, la bozza è salvata nel browser. Si perde solo
 cancellando i dati dell'estensione o con **Nuova bozza** / **Svuota**.

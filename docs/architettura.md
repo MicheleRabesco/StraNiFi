@@ -103,9 +103,10 @@ extension/
 │  │  ├─ content-ref.ts       pagina "View content": ref del contenuto, attributi e dettagli
 │  │  ├─ run-state.ts         stato dei processor: lettura per un gruppo intero, avvio/arresto/abilitazione
 │  │  ├─ provenance.ts        query di provenance (asincrona), eventi e contenuto prima/dopo
+│  │  ├─ live-log.ts          polling per Live Log (bulletin, stato sottoalbero, provenance recente, script Groovy)
 │  │  └─ types.ts
 │  ├─ model/                  logica pura, testabile senza browser né NiFi (tranne sync, relayout, highway-run)
-│  └─ ui/                     componenti Preact (structure/, life/, boring/, nifai/, highway/, viewer/)
+│  └─ ui/                     componenti Preact (structure/, life/, boring/, nifai/, highway/, livelog/, viewer/)
 └─ test/                      unit, integrazione, e2e (vedi test.md)
 ```
 
@@ -172,6 +173,7 @@ bug NIFI-14006.
 | `highway.ts` | Modello dei test: grafo, percorso, uscite, campioni, attese e confronto. |
 | `highway-run.ts` | Esecuzione di un test su NiFi. |
 | `content-view.ts`, `parquet.ts`, `avro-file.ts`, `compress.ts` | Visualizzatore dei contenuti: formati, testo, ricerca, lettori Parquet e Avro, decompressione (vedi [§4c](#4c-visualizzatore-dei-contenuti)). |
+| `live-log.ts` | Live Log: parsing dei bulletin e dello stato sottoalbero, calcolo dei delta per processor, compattazione `×N`, filtri per ambito/UUID/lineage ed esportazione (vedi [§4d](#4d-live-log)). |
 
 ## 3. Processor X: dalla bozza al canvas
 
@@ -458,6 +460,22 @@ la stessa cosa succede se la rotta cambia nella scheda già aperta (`hashchange`
   altro flowfile (con il `clusterNodeId` giusto in un cluster) e `history.replaceState` aggiorna l'indirizzo.
 - Preferenze del visualizzatore (pannello degli attributi aperto/largo/chiuso, a capo) nel `localStorage` della
   pagina; l'impostazione "apri con StraNiFi" in `settings.ts`.
+
+## 4d. Live Log
+
+Finestra indipendente dalla bozza (`ui/livelog/LiveLogDialog.tsx`) con stato in memoria (`ui/livelog/log-store.ts`):
+riducendola (`_`), il polling prosegue in background e in basso compare una barra compatta accanto a quella di
+Autostrade (`.bg-stack` in `App.tsx`).
+
+- **Avanzamento & Errori** (predefinita): ogni ~1,8 s chiama solo `/flow/bulletin-board` (con `after`) e
+  `/flow/process-groups/{id}/status?recursive=true` (`nifi/live-log.ts`). Calcola i delta (`Δ Entrati` / `Δ Usciti`)
+  rispetto alla baseline iniziale e ordina i processor per thread attivi, code in ingresso e movimenti (`computeProgress`),
+  senza interrogare `/provenance`.
+- **Traccia FlowFile**: aggiunge il polling incrementale su `/provenance` (`fetchRecentProvenance`), con riduzione del
+  rumore (`hideAutoDrop` e `compactLogRows`), filtro per UUID + padri/figli (`relatedUuids`), pannello dettaglio
+  (attributi cambiati via `fetchEvent`, apertura contenuto nel visualizzatore e centratura sul canvas).
+- **Script Groovy**: `findQuietScriptProcessors` segnala eventuali `ExecuteScript` / `InvokeScriptedProcessor` con
+  `Bulletin Level` > `INFO` e permette di portarli a `INFO` (`setProcessorBulletinInfo`).
 
 ## 5. Interfaccia
 
